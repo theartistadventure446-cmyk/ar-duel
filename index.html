@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>AR Duel</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-tap-highlight-color:transparent}
+body{background:#0b0f14;color:#fff;font-family:system-ui,sans-serif;height:100dvh;overflow:hidden;touch-action:none}
+video{position:fixed;inset:0;width:100%;height:100%;object-fit:cover}
+.screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center}
+[hidden]{display:none!important}
+#lobby{background:#0b0f14;z-index:3}
+button,input{font:700 18px system-ui;border:0;border-radius:12px;padding:14px 22px;width:min(280px,100%);text-align:center}
+button{background:#ff4d4d;color:#fff}button:disabled{opacity:.4}
+input{text-transform:uppercase;letter-spacing:6px}
+#cross{position:fixed;left:50%;top:50%;width:56px;height:56px;margin:-28px;border:3px solid #fff;border-radius:50%}
+#cross::after{content:"";position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;background:currentColor;border-radius:50%}
+#cross.lock{border-color:#ff3b3b;color:#ff3b3b}
+#top{position:fixed;top:12px;left:12px;right:12px;display:flex;gap:12px}
+.bar{flex:1;background:#0009;border-radius:8px;padding:6px;font-size:13px}
+.bar i{display:block;height:10px;margin-top:4px;background:#4ade80;border-radius:5px;width:100%;transition:width .2s}
+#foe i{background:#ff4d4d}
+#fire{position:fixed;right:20px;bottom:30px;width:110px;height:110px;border-radius:50%}
+#reload{position:fixed;left:20px;bottom:50px;width:130px;background:#000a}
+#panel{background:#000b;top:auto;bottom:170px;height:auto;left:20px;right:20px;border-radius:16px}
+#code{font-size:36px;letter-spacing:8px}
+#flash{position:fixed;inset:0;background:red;opacity:0;pointer-events:none;transition:opacity .3s}
+</style>
+</head>
+<body>
+<video id="cam" autoplay playsinline muted></video>
+
+<div id="game" hidden>
+  <div id="cross"></div>
+  <div id="top">
+    <div class="bar" id="me">You <span></span><i></i></div>
+    <div class="bar" id="foe">Enemy <span></span><i></i></div>
+  </div>
+  <div class="screen" id="panel">
+    <div id="code"></div>
+    <div id="msg"></div>
+    <button id="ready" disabled>Ready</button>
+  </div>
+  <button id="reload">Reload</button>
+  <button id="fire">FIRE<br><span id="ammo"></span></button>
+</div>
+<div id="flash"></div>
+
+<div class="screen" id="lobby">
+  <h1>AR Duel</h1>
+  <p>1v1 camera laser tag</p>
+  <button id="create">Create room</button>
+  <input id="join" maxlength="4" placeholder="CODE" autocomplete="off">
+  <button id="joinBtn">Join room</button>
+  <p id="err"></p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script type="module">
+const $ = id => document.getElementById(id);
+const MAX_HP = 100, DAMAGE = 20, MAG = 8, COOLDOWN = 350, RELOAD = 1600;
+const PREFIX = 'arduel-x7q-';
+let peer, conn, detector, audio, isHost, onTarget = false;
+let phase = 'wait';            // wait, count, play, over
+let hp = [MAX_HP, MAX_HP];     // [host, guest]; the host decides
+let ready = [false, false];
+let ammo = MAG, reloading = false, lastShot = 0;
+const mine = () => isHost ? 0 : 1;
+
+function beep(freq, len = .08, type = 'square') {
+  if (!audio) return;
+  const o = audio.createOscillator(), g = audio.createGain();
+  o.type = type; o.frequency.value = freq;
+  g.gain.setValueAtTime(.2, audio.currentTime);
+  g.gain.exponentialRampToValueAtTime(.001, audio.currentTime + len);
+  o.connect(g).connect(audio.destination);
+  o.start(); o.stop(audio.currentTime + len);
+}
+const send = m => conn?.open && conn.send(m);
+const say = t => $('msg').textContent = t;
+
+function draw() {
+  for (const [id, i] of [['me', mine()], ['foe', 1 - mine()]]) {
+    $(id).querySelector('span').textContent = hp[i];
+    $(id).querySelector('i').style.width = hp[i] + '%';
+  }
+  $('ammo').textContent = reloading ? '...' : ammo + '/' + MAG;
+  $('panel').hidden = phase === 'play';
+}
+
+async function setup() {
+  audio = new AudioContext();
+  $('err').textContent = 'Starting camera...';
+  $('cam').srcObject = await navigator.mediaDevices.getUserMedia(
+    { video: { facingMode: 'environment' }, audio: false });
+  await $('cam').play();
+  $('err').textContent = 'Loading aim detector (first time takes a while)...';
+  if (!detector) {
+    const base = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+    const { ObjectDetector, FilesetResolver } = await import(base + '/vision_bundle.mjs');
+    detector = await ObjectDetector.createFromOptions(
+      await FilesetResolver.forVisionTasks(base + '/wasm'), {
+        baseOptions: { modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/object_detector/efficientdet_lite0/int8/1/efficientdet_lite0.tflite' },
+        runningMode: 'VIDEO', scoreThreshold: .4, categoryAllowlist: ['person']
+      });
+    aimLoop();
+  }
+  navigator.wakeLock?.request('screen').catch(() => {});
+}
+
+// The crosshair is the centre of the video, so test that point against each person box.
+function aimLoop() {
+  const v = $('cam');
+  if (v.videoWidth) {
+    const x = v.videoWidth / 2, y = v.videoHeight / 2;
+    onTarget = detector.detectForVideo(v, performance.now()).detections.some(({ boundingBox: b }) =>
+      x > b.originX + b.width * .1 && x < b.originX + b.width * .9 &&
+      y > b.originY && y < b.originY + b.height);
+    $('cross').classList.toggle('lock', onTarget);
+  }
+  setTimeout(aimLoop, 70);
+}
+
+function enterGame(code) {
+  $('lobby').hidden = true; $('game').hidden = false;
+  $('code').textContent = isHost ? code : '';
+  say(isHost ? 'Tell your opponent this code' : 'Connecting...');
+  draw();
+}
+
+function wire(c) {
+  conn = c;
+  c.on('open', () => { $('code').textContent = ''; say('Connected! Both tap Ready.'); $('ready').disabled = false; });
+  c.on('data', onData);
+  c.on('close', () => { phase = 'wait'; $('ready').disabled = true; draw(); say('Opponent left. Reload the page to start again.'); });
+}
+
+function onData(m) {
+  if (isHost) {
+    if (m.t === 'ready') { ready[1] = true; tryStart(); }
+    if (m.t === 'hit') damage(0);
+  } else {
+    if (m.t === 'count') countdown();
+    if (m.t === 'state') apply(m.hp);
+  }
+}
+
+function tryStart() {
+  if (ready[0] && ready[1]) { ready = [false, false]; send({ t: 'count' }); countdown(); }
+}
+
+function countdown() {
+  phase = 'count'; hp = [MAX_HP, MAX_HP]; ammo = MAG; reloading = false;
+  $('ready').hidden = true; draw();
+  let n = 5;
+  const tick = () => {
+    if (phase !== 'count') return;
+    if (n === 0) { phase = 'play'; beep(880, .4); draw(); return; }
+    say('Spread out! Starting in ' + n--); beep(440);
+    setTimeout(tick, 1000);
+  };
+  tick();
+}
+
+// Host only: take health from a player and tell the guest.
+function damage(victim) {
+  if (phase !== 'play') return;
+  const next = [...hp];
+  next[victim] = Math.max(0, next[victim] - DAMAGE);
+  send({ t: 'state', hp: next });
+  apply(next);
+}
+
+function apply(next) {
+  const me = mine();
+  if (next[me] < hp[me]) {
+    navigator.vibrate?.(200); beep(120, .25, 'sawtooth');
+    $('flash').style.opacity = .5;
+    setTimeout(() => $('flash').style.opacity = 0, 150);
+  }
+  if (next[1 - me] < hp[1 - me]) beep(1400, .1);
+  hp = next;
+  if (hp.includes(0)) {
+    phase = 'over';
+    say(hp[me] ? 'YOU WIN' : 'YOU LOSE');
+    $('ready').textContent = 'Rematch';
+    $('ready').hidden = false; $('ready').disabled = false;
+  }
+  draw();
+}
+
+function reload() {
+  if (reloading || ammo === MAG || phase !== 'play') return;
+  reloading = true; beep(250, .15); draw();
+  setTimeout(() => { if (reloading) { reloading = false; ammo = MAG; beep(600); draw(); } }, RELOAD);
+}
+
+$('fire').onpointerdown = () => {
+  const now = performance.now();
+  if (phase !== 'play' || reloading || now - lastShot < COOLDOWN) return;
+  if (!ammo) return reload();
+  lastShot = now; ammo--; beep(180, .1); navigator.vibrate?.(30);
+  if (onTarget) isHost ? damage(1) : send({ t: 'hit' });
+  draw();
+  if (!ammo) reload();
+};
+$('reload').onclick = reload;
+
+$('ready').onclick = () => {
+  $('ready').disabled = true; say('Waiting for opponent...');
+  if (isHost) { ready[0] = true; tryStart(); } else send({ t: 'ready' });
+};
+
+async function start(host) {
+  const code = host
+    ? Array.from({ length: 4 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.random() * 24 | 0]).join('')
+    : $('join').value.trim().toUpperCase();
+  if (code.length !== 4) return $('err').textContent = 'Enter the 4-letter code.';
+  $('create').disabled = $('joinBtn').disabled = true;
+  isHost = host;
+  try {
+    await setup();
+    $('err').textContent = 'Connecting...';
+    peer = host ? new Peer(PREFIX + code) : new Peer();
+    peer.on('error', e => fail(e.type === 'peer-unavailable' ? 'No room with that code.' : 'Connection problem: ' + e.type));
+    peer.on('open', () => {
+      enterGame(code);
+      if (!host) wire(peer.connect(PREFIX + code, { reliable: true }));
+    });
+    if (host) peer.on('connection', c => conn ? c.close() : wire(c));
+  } catch (e) { fail('Could not start: ' + e.message); }
+}
+
+function fail(text) {
+  peer?.destroy(); conn = null;
+  $('game').hidden = true; $('lobby').hidden = false;
+  $('create').disabled = $('joinBtn').disabled = false;
+  $('err').textContent = text;
+}
+
+$('create').onclick = () => start(true);
+$('joinBtn').onclick = () => start(false);
+</script>
+</body>
+</html>
