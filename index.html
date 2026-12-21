@@ -21,39 +21,169 @@ input{text-transform:uppercase;letter-spacing:6px}
 .bar{flex:1;background:#0009;border-radius:8px;padding:6px;font-size:13px}
 .bar i{display:block;height:10px;margin-top:4px;background:#4ade80;border-radius:5px;width:100%;transition:width .2s}
 #foe i{background:#ff4d4d}
-#fire{position:fixed;right:20px;bottom:30px;width:110px;height:110px;border-radius:50%}
-#reload{position:fixed;left:20px;bottom:50px;width:130px;background:#000a}
-#panel{background:#000b;top:auto;bottom:170px;height:auto;left:20px;right:20px;border-radius:16px}
+#me{position:fixed;left:16px;right:16px;bottom:14px;font-size:18px;font-weight:700;padding:8px 10px;z-index:2}
+#me i{height:20px}
+#gun{position:fixed;bottom:74px;left:50%;margin-left:-100px;width:220px;pointer-events:none;transform-origin:80% 100%}
+#muzzle{opacity:0}
+#fire,#reload{position:fixed;border-radius:50%;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;border:4px solid #fff9;font-size:13px;z-index:2}
+#fire{right:18px;bottom:96px;width:108px;height:108px;background:#ff4d4dcc}
+#reload{left:18px;bottom:104px;width:76px;height:76px;background:#000a}
+#fire svg{width:52px;height:52px}#reload svg{width:34px;height:34px}
+#msg{font-size:24px;font-weight:700}
+#panel{background:#000b;top:auto;bottom:230px;height:auto;left:20px;right:20px;border-radius:16px}
 #code{font-size:36px;letter-spacing:8px}
 #flash{position:fixed;inset:0;background:red;opacity:0;pointer-events:none;transition:opacity .3s}
+/* boxed health bars */
+.bar i{display:flex;gap:4px;background:none!important;width:100%}
+.bar i b{flex:1;background:#4ade80;border:2px solid #fff9;border-radius:3px}
+#foe i b{background:#ff4d4d}
+.bar i b.off,#foe i b.off{background:#0008;border-color:#fff3}
+/* landscape layout */
+#top{left:30%;right:30%}
+#me{left:28%;right:40%;bottom:10px;font-size:14px;padding:6px 8px}
+#me i{height:18px}
+#gun{overflow:visible;width:auto;height:72vh;left:55%;margin:0;bottom:0}
+#fire{right:28px;bottom:24px}
+#reload{left:28px;bottom:24px}
+#panel{left:25%;right:25%;top:50%;bottom:auto;transform:translateY(-50%);padding:14px;gap:8px}
+#lobby{gap:8px;padding:10px;overflow:auto;justify-content:safe center}
+#lobby button,#lobby input{padding:10px 20px}
+#splash{position:fixed;inset:0;z-index:4;background:radial-gradient(circle at 75% 50%,#3a0716,#050309 70%)}
+#art{position:absolute;right:0;bottom:0;width:68%;height:100%}
+#menu{position:absolute;left:6%;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:flex-start;max-width:42%}
+#menu h1{font:italic 900 clamp(34px,13vh,80px)/.95 Impact,system-ui;letter-spacing:3px;text-shadow:4px 4px 0 #000;margin-bottom:4vh}
+#menu h1 span{display:block;color:#ffb020}
+#menu button{background:none;width:auto;padding:6px 0 6px 28px;font-size:clamp(18px,6.5vh,30px);color:#8fa8d8;text-align:left;position:relative}
+#menu #startBtn{color:#fff;font-size:clamp(24px,9vh,40px)}
+#startBtn::before{content:"▶";position:absolute;left:0;color:#ffb020;font-size:.6em;top:35%}
+#how{font-size:13px;margin-top:8px;padding-left:28px}
+#name{letter-spacing:2px}
+.bar em{font-style:normal;font-weight:700}
+#vs{position:fixed;inset:0;z-index:3;display:flex;align-items:center;justify-content:space-evenly;background:linear-gradient(105deg,#0a3fb0 50%,#fff 50% 50.6%,#a3102a 50.6%)}
+#vs b{flex:1;text-align:center;font:italic 900 clamp(24px,6vw,54px) Impact,system-ui;text-shadow:3px 3px #000;overflow-wrap:anywhere}
+#vs i{font:italic 900 clamp(48px,12vw,100px) Impact,system-ui;color:#ffb020;text-shadow:5px 5px #000}
+/* pistol view */
+#gun{position:fixed;left:0;right:0;margin:auto;bottom:0;width:60vh;height:45vh;overflow:visible;transform-origin:50% 100%}
+#top{left:auto;right:12px;width:30%}
+#foe{width:100%}
+#me{left:12px;right:auto;top:12px;bottom:auto;width:30%;height:max-content}
+/* neon versus */
+#vs{background:#030d10;justify-content:space-between;padding:0 6%}
+#vs svg{position:absolute;inset:0;width:100%;height:100%}
+#vs path{stroke-width:5;vector-effect:non-scaling-stroke}
+#vs .l{fill:#0a4fb014;stroke:#1e8bff;filter:drop-shadow(0 0 1.5px #1e8bff) drop-shadow(0 0 1.5px #1e8bff)}
+#vs .r{fill:#a3102a26;stroke:#ff2b55;filter:drop-shadow(0 0 1.5px #ff2b55) drop-shadow(0 0 1.5px #ff2b55)}
+#vs b{position:relative;flex:0 0 32%;text-shadow:0 0 14px currentColor}
+#vs i{position:relative;display:flex;color:#fff;text-shadow:none}
+#vs i span:first-child{text-shadow:0 0 6px #1e8bff,0 0 18px #1e8bff;transform:translateY(-.25em)}
+#vs i span:last-child{text-shadow:0 0 6px #ff2b55,0 0 18px #ff2b55;transform:translateY(.15em)}
+/* realistic effects and tactical HUD */
+video{filter:contrast(1.12) saturate(.85)}
+#game::before{content:"";position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 110px 20px #000b}
+#cross{width:34px;height:34px;margin:-17px;border:0;color:#fff;filter:drop-shadow(0 0 2px #000);background:linear-gradient(currentColor,currentColor) 50% 0/2px 10px,linear-gradient(currentColor,currentColor) 50% 100%/2px 10px,linear-gradient(currentColor,currentColor) 0 50%/10px 2px,linear-gradient(currentColor,currentColor) 100% 50%/10px 2px;background-repeat:no-repeat}
+#cross::after{width:3px;height:3px;margin:-1.5px}
+.bar{background:#0007;border-left:3px solid #fff8;border-radius:2px;text-transform:uppercase;letter-spacing:1px}
+.bar i b{border:0;border-radius:0;transform:skewX(-20deg)}
+.bar i b{background:#e8ecef}#foe i b{background:#d8373f}
+#fire{background:#0008;border:2px solid #fffa}#reload{border-width:2px}
+#gunImg{position:fixed;left:0;right:0;margin:auto;bottom:0;height:52vh;max-width:70vw;object-fit:contain;object-position:bottom;pointer-events:none;transform-origin:50% 100%}
+#gun[hidden]{display:none}
+#muzzle{position:fixed;left:50%;top:58%;width:26vh;height:26vh;margin:-13vh;border-radius:50%;pointer-events:none;opacity:0;mix-blend-mode:screen;background:radial-gradient(circle,#fff 0 8%,#ffe08a 18%,#ff8a1f88 36%,transparent 68%)}
+#flash{background:radial-gradient(circle,transparent 35%,#9b0000 100%)}
+#hit{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;font-size:44px;color:#fff;text-shadow:0 0 4px #000;opacity:0;pointer-events:none}
+#turn{background:#0a2a8c;z-index:5;font-size:24px;font-weight:700;display:none}
+@media (orientation:portrait){#turn{display:flex}}
+/* menu, join and versus screens */
+#splash{background:#000 url(bg.jpg) right center/cover}
+#menu{max-width:46%;gap:2px}
+#menu h1{margin-bottom:2vh}
+#menu #name{width:220px;max-width:100%;padding:7px 10px;margin:0 0 4px;font-size:16px;background:#0009;color:#fff;border:1px solid #fff6;border-radius:4px}
+#lobby{background:#000d url(bg.jpg) right center/cover;background-blend-mode:darken;gap:18px}
+#lobby button{font-size:24px;padding:18px}
+#joinScreen{background:linear-gradient(160deg,#1555d6,#06184f);z-index:3}
+#joinScreen #join{font-size:30px}
+.link{background:none;font-size:15px;padding:4px}
+#vs{position:fixed;inset:0;z-index:3;display:block;padding:0;background:none}
+.half{position:absolute;inset:0;transition:transform .8s cubic-bezier(.7,0,.3,1)}
+#vsL{background:#04101f;clip-path:polygon(0 0,60.5% 0,42.5% 100%,0 100%)}
+#vsR{background:#1a0409;clip-path:polygon(60.5% 0,100% 0,100% 100%,42.5% 100%)}
+#vs .half b{position:absolute;top:34%;width:36%;left:6%;text-align:center}
+#vs #vsR b{left:auto;right:6%}
+.half small{display:block;font:700 16px system-ui;font-style:normal;color:#5dff6a;margin-top:8px;text-shadow:none;min-height:20px}
+#vsHud{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:6% 0 7%;transition:opacity .25s}
+#vsCode{font:700 22px system-ui;letter-spacing:4px;min-height:28px;text-shadow:0 2px 6px #000}
+#vsMid{font:italic 900 clamp(48px,22vh,110px)/1 Impact,system-ui;text-shadow:0 0 18px #fff8}
+#vsBottom{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+#vsStatus{font-weight:700;text-shadow:0 2px 6px #000}
+#ready{background:#ffb020;color:#111;width:220px;padding:10px}
+#vs.open #vsL{transform:translateX(-100%)}
+#vs.open #vsR{transform:translateX(100%)}
+#vs.open #vsHud{opacity:0}
+#gunImg{height:47vh;max-width:none;left:50%;right:auto;margin:0 0 0 -40.2vh}
+#muzzle{top:54%}
 </style>
 </head>
 <body>
 <video id="cam" autoplay playsinline muted></video>
 
 <div id="game" hidden>
+  <div id="muzzle"></div>
+  <img id="gunImg" src="gun.png" alt="">
   <div id="cross"></div>
   <div id="top">
-    <div class="bar" id="me">You <span></span><i></i></div>
-    <div class="bar" id="foe">Enemy <span></span><i></i></div>
+    <div class="bar" id="foe"><em>Enemy</em> <span></span><i><b></b><b></b><b></b><b></b><b></b></i></div>
   </div>
-  <div class="screen" id="panel">
-    <div id="code"></div>
+  <div class="bar" id="me"><em>You</em> <span></span><i><b></b><b></b><b></b><b></b><b></b></i></div>
+  <div class="screen" id="panel" hidden>
     <div id="msg"></div>
-    <button id="ready" disabled>Ready</button>
+    <button id="rematch">Rematch</button>
+    <button id="home" class="link">Home</button>
   </div>
-  <button id="reload">Reload</button>
-  <button id="fire">FIRE<br><span id="ammo"></span></button>
+  <button id="reload" aria-label="Reload"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.5-5.8M20 3v5h-5"/></svg></button>
+  <button id="fire" aria-label="Fire"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 1c3 2.500 4 6 4 9H8c0-3 1-6.500 4-9zM8 11.500h8V19H8zM7 20.500h10V23H7z"/></svg><span id="ammo"></span></button>
 </div>
 <div id="flash"></div>
+<div id="hit">✕</div>
+<div id="vs" hidden>
+  <div class="half" id="vsL">
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="l" d="M3 5H58L40 95H3Z"/></svg>
+    <b><span id="vsMe"></span><small id="meReady"></small></b>
+  </div>
+  <div class="half" id="vsR">
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="r" d="M63 5H97V95H45Z"/></svg>
+    <b><span id="vsFoe"></span><small id="foeReady"></small></b>
+  </div>
+  <div id="vsHud">
+    <div id="vsCode"></div>
+    <div id="vsMid">VS</div>
+    <div id="vsBottom"><div id="vsStatus"></div><button id="ready">READY</button></div>
+  </div>
+</div>
 
-<div class="screen" id="lobby">
-  <h1>AR Duel</h1>
-  <p>1v1 camera laser tag</p>
+<div id="splash">
+  <div id="menu">
+    <h1>AR<span>DUEL</span></h1>
+    <input id="name" maxlength="10" placeholder="YOUR NAME" autocomplete="off">
+    <button id="startBtn">Play</button>
+    <button id="howBtn">How to play</button>
+    <button id="soundBtn">Sound: On</button>
+    <p id="how" hidden>One creates a room, one joins. Aim at your friend. Red crosshair = FIRE! 5 hits to win.</p>
+  </div>
+</div>
+<div class="screen" id="turn">📱↻<br>Phone ghumao (landscape)</div>
+
+<div class="screen" id="lobby" hidden>
   <button id="create">Create room</button>
-  <input id="join" maxlength="4" placeholder="CODE" autocomplete="off">
-  <button id="joinBtn">Join room</button>
+  <button id="joinMenu">Join room</button>
   <p id="err"></p>
+</div>
+
+<div class="screen" id="joinScreen" hidden>
+  <h2>Enter room code</h2>
+  <input id="join" maxlength="4" placeholder="CODE" autocomplete="off">
+  <button id="joinBtn">Join</button>
+  <button id="back" class="link">Back</button>
+  <p id="joinErr"></p>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
@@ -67,9 +197,17 @@ let hp = [MAX_HP, MAX_HP];     // [host, guest]; the host decides
 let ready = [false, false];
 let ammo = MAG, reloading = false, lastShot = 0;
 const mine = () => isHost ? 0 : 1;
+let myName = 'Player', foeName = 'Enemy';
+try { $('name').value = localStorage.getItem('duelName') || ''; } catch (e) {}
 
+function showNames() {
+  $('me').querySelector('em').textContent = $('vsMe').textContent = myName;
+  $('foe').querySelector('em').textContent = $('vsFoe').textContent = foeName;
+}
+
+let muted = false;
 function beep(freq, len = .08, type = 'square') {
-  if (!audio) return;
+  if (!audio || muted) return;
   const o = audio.createOscillator(), g = audio.createGain();
   o.type = type; o.frequency.value = freq;
   g.gain.setValueAtTime(.2, audio.currentTime);
@@ -77,25 +215,38 @@ function beep(freq, len = .08, type = 'square') {
   o.connect(g).connect(audio.destination);
   o.start(); o.stop(audio.currentTime + len);
 }
+// A short burst of filtered noise plus a low thump sounds like a gunshot.
+function noise(len, cutoff, vol) {
+  if (!audio || muted) return;
+  const n = audio.sampleRate * len | 0, buf = audio.createBuffer(1, n, audio.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 3;
+  const src = audio.createBufferSource(), f = audio.createBiquadFilter(), g = audio.createGain();
+  src.buffer = buf; f.type = 'lowpass'; f.frequency.value = cutoff; g.gain.value = vol;
+  src.connect(f).connect(g).connect(audio.destination); src.start();
+}
+function shot() { noise(.35, 2600, .9); beep(70, .18, 'sine'); }
+
 const send = m => conn?.open && conn.send(m);
-const say = t => $('msg').textContent = t;
 
 function draw() {
   for (const [id, i] of [['me', mine()], ['foe', 1 - mine()]]) {
     $(id).querySelector('span').textContent = hp[i];
-    $(id).querySelector('i').style.width = hp[i] + '%';
+    $(id).querySelectorAll('b').forEach((box, n) => box.classList.toggle('off', n >= hp[i] / DAMAGE));
   }
   $('ammo').textContent = reloading ? '...' : ammo + '/' + MAG;
-  $('panel').hidden = phase === 'play';
+  $('panel').hidden = phase !== 'over';
 }
+
+const notice = t => $('err').textContent = $('joinErr').textContent = t;
 
 async function setup() {
   audio = new AudioContext();
-  $('err').textContent = 'Starting camera...';
+  notice('Starting camera...');
   $('cam').srcObject = await navigator.mediaDevices.getUserMedia(
     { video: { facingMode: 'environment' }, audio: false });
   await $('cam').play();
-  $('err').textContent = 'Loading aim detector (first time takes a while)...';
+  notice('Loading aim detector (first time takes a while)...');
   if (!detector) {
     const base = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
     const { ObjectDetector, FilesetResolver } = await import(base + '/vision_bundle.mjs');
@@ -122,23 +273,46 @@ function aimLoop() {
   setTimeout(aimLoop, 70);
 }
 
+// The versus screen is where both players meet and press Ready.
+function openVS() {
+  $('vs').classList.remove('open');
+  $('vs').hidden = false;
+  $('vsMid').textContent = 'VS';
+  $('ready').hidden = false;
+  $('ready').disabled = !conn?.open;
+  $('meReady').textContent = $('foeReady').textContent = '';
+  if (ready[1 - mine()]) $('foeReady').textContent = '✔ READY';
+  showNames();
+}
+
 function enterGame(code) {
-  $('lobby').hidden = true; $('game').hidden = false;
-  $('code').textContent = isHost ? code : '';
-  say(isHost ? 'Tell your opponent this code' : 'Connecting...');
-  draw();
+  $('lobby').hidden = $('joinScreen').hidden = true;
+  $('game').hidden = false;
+  $('vsCode').textContent = isHost ? 'ROOM CODE: ' + code : '';
+  $('vsStatus').textContent = isHost ? 'Send this code to your friend' : 'Connecting...';
+  if (!isHost) foeName = '...';
+  else foeName = 'Waiting...';
+  draw(); openVS();
 }
 
 function wire(c) {
   conn = c;
-  c.on('open', () => { $('code').textContent = ''; say('Connected! Both tap Ready.'); $('ready').disabled = false; });
+  c.on('open', () => {
+    $('vsStatus').textContent = 'Connected! Press READY';
+    $('ready').disabled = false;
+    send({ t: 'name', n: myName });
+  });
   c.on('data', onData);
-  c.on('close', () => { phase = 'wait'; $('ready').disabled = true; draw(); say('Opponent left. Reload the page to start again.'); });
+  c.on('close', () => {
+    phase = 'over'; $('vs').hidden = true; $('rematch').hidden = true; draw();
+    $('msg').textContent = 'Opponent left';
+  });
 }
 
 function onData(m) {
+  if (m.t === 'name') { foeName = String(m.n).slice(0, 10); showNames(); return; }
+  if (m.t === 'ready') { ready[1 - mine()] = true; $('foeReady').textContent = '✔ READY'; tryStart(); return; }
   if (isHost) {
-    if (m.t === 'ready') { ready[1] = true; tryStart(); }
     if (m.t === 'hit') damage(0);
   } else {
     if (m.t === 'count') countdown();
@@ -147,18 +321,27 @@ function onData(m) {
 }
 
 function tryStart() {
-  if (ready[0] && ready[1]) { ready = [false, false]; send({ t: 'count' }); countdown(); }
+  if (isHost && ready[0] && ready[1]) { send({ t: 'count' }); countdown(); }
 }
 
 function countdown() {
-  phase = 'count'; hp = [MAX_HP, MAX_HP]; ammo = MAG; reloading = false;
-  $('ready').hidden = true; draw();
+  openVS();
+  ready = [false, false];
+  phase = 'count'; hp = [MAX_HP, MAX_HP]; ammo = MAG; reloading = false; draw();
+  $('ready').hidden = true;
+  $('vsCode').textContent = '';
+  $('meReady').textContent = $('foeReady').textContent = '✔ READY';
+  $('vsStatus').textContent = 'Starting game...';
   let n = 5;
   const tick = () => {
     if (phase !== 'count') return;
-    if (n === 0) { phase = 'play'; beep(880, .4); draw(); return; }
-    say('Spread out! Starting in ' + n--); beep(440);
-    setTimeout(tick, 1000);
+    if (n) { $('vsMid').textContent = n--; beep(440); return setTimeout(tick, 1000); }
+    beep(880, .4);
+    $('vs').classList.add('open');          // the two halves slide apart
+    setTimeout(() => {
+      if (phase !== 'count') return;
+      $('vs').hidden = true; phase = 'play'; draw();
+    }, 850);
   };
   tick();
 }
@@ -179,49 +362,71 @@ function apply(next) {
     $('flash').style.opacity = .5;
     setTimeout(() => $('flash').style.opacity = 0, 150);
   }
-  if (next[1 - me] < hp[1 - me]) beep(1400, .1);
+  if (next[1 - me] < hp[1 - me]) {
+    beep(1400, .06);
+    $('hit').animate([{ opacity: 1 }, { opacity: 0 }], 250);
+  }
   hp = next;
   if (hp.includes(0)) {
     phase = 'over';
-    say(hp[me] ? 'YOU WIN' : 'YOU LOSE');
-    $('ready').textContent = 'Rematch';
-    $('ready').hidden = false; $('ready').disabled = false;
+    $('msg').textContent = (hp[me] ? 'WINNER WINNER ROTI SABZI DINNER! 🫓🍛' : 'YOU LOSE 😵');
+    ready[me] = false; $('rematch').hidden = false;
   }
   draw();
 }
 
 function reload() {
   if (reloading || ammo === MAG || phase !== 'play') return;
-  reloading = true; beep(250, .15); draw();
-  setTimeout(() => { if (reloading) { reloading = false; ammo = MAG; beep(600); draw(); } }, RELOAD);
+  reloading = true; noise(.08, 5000, .5); draw();
+  setTimeout(() => { if (reloading) { reloading = false; ammo = MAG; noise(.12, 3500, .6); draw(); } }, RELOAD);
+}
+
+function recoil() {
+  const kick = [{ transform: 'none' }, { transform: 'translateY(26px) scale(1.07)', offset: .2 }, { transform: 'none' }];
+  $('gunImg').animate(kick, 200);
+  $('muzzle').animate([{ opacity: 1 }, { opacity: 0 }], 90);
+  $('cross').animate([{ transform: 'none' }, { transform: 'translateY(-14px)', offset: .25 }, { transform: 'none' }], 200);
+  $('cam').animate([{ transform: 'scale(1.035) translateY(6px)' }, { transform: 'none' }], 140);
 }
 
 $('fire').onpointerdown = () => {
   const now = performance.now();
   if (phase !== 'play' || reloading || now - lastShot < COOLDOWN) return;
   if (!ammo) return reload();
-  lastShot = now; ammo--; beep(180, .1); navigator.vibrate?.(30);
+  lastShot = now; ammo--; shot(); navigator.vibrate?.(30);
+  recoil();
   if (onTarget) isHost ? damage(1) : send({ t: 'hit' });
   draw();
   if (!ammo) reload();
 };
 $('reload').onclick = reload;
 
-$('ready').onclick = () => {
-  $('ready').disabled = true; say('Waiting for opponent...');
-  if (isHost) { ready[0] = true; tryStart(); } else send({ t: 'ready' });
-};
+function pressReady() {
+  ready[mine()] = true;
+  $('ready').disabled = true;
+  $('meReady').textContent = '✔ READY';
+  $('vsStatus').textContent = 'Waiting for opponent...';
+  send({ t: 'ready' });
+  tryStart();
+}
+$('ready').onclick = pressReady;
+$('rematch').onclick = () => { phase = 'wait'; draw(); openVS(); pressReady(); };
+$('home').onclick = () => location.reload();
 
 async function start(host) {
   const code = host
     ? Array.from({ length: 4 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.random() * 24 | 0]).join('')
     : $('join').value.trim().toUpperCase();
-  if (code.length !== 4) return $('err').textContent = 'Enter the 4-letter code.';
-  $('create').disabled = $('joinBtn').disabled = true;
+  if (code.length !== 4) return notice('Enter the 4-letter code.');
+  $('create').disabled = $('joinMenu').disabled = $('joinBtn').disabled = true;
   isHost = host;
+  myName = $('name').value.trim() || (host ? 'Player 1' : 'Player 2');
+  foeName = host ? 'Player 2' : 'Player 1';
+  try { localStorage.setItem('duelName', $('name').value.trim()); } catch (e) {}
+  showNames();
   try {
     await setup();
-    $('err').textContent = 'Connecting...';
+    notice('Connecting...');
     peer = host ? new Peer(PREFIX + code) : new Peer();
     peer.on('error', e => fail(e.type === 'peer-unavailable' ? 'No room with that code.' : 'Connection problem: ' + e.type));
     peer.on('open', () => {
@@ -233,12 +438,24 @@ async function start(host) {
 }
 
 function fail(text) {
-  peer?.destroy(); conn = null;
-  $('game').hidden = true; $('lobby').hidden = false;
-  $('create').disabled = $('joinBtn').disabled = false;
-  $('err').textContent = text;
+  peer?.destroy(); conn = null; ready = [false, false];
+  $('game').hidden = $('vs').hidden = true;
+  (isHost ? $('lobby') : $('joinScreen')).hidden = false;
+  $('create').disabled = $('joinMenu').disabled = $('joinBtn').disabled = false;
+  notice(text);
 }
 
+$('startBtn').onclick = async () => {
+  $('splash').hidden = true; $('lobby').hidden = false;
+  try {
+    await document.documentElement.requestFullscreen();
+    await screen.orientation.lock('landscape');
+  } catch (e) {}
+};
+$('howBtn').onclick = () => $('how').hidden = !$('how').hidden;
+$('soundBtn').onclick = () => { muted = !muted; $('soundBtn').textContent = 'Sound: ' + (muted ? 'Off' : 'On'); };
+$('joinMenu').onclick = () => { $('lobby').hidden = true; $('joinScreen').hidden = false; notice(''); };
+$('back').onclick = () => { $('joinScreen').hidden = true; $('lobby').hidden = false; notice(''); };
 $('create').onclick = () => start(true);
 $('joinBtn').onclick = () => start(false);
 </script>
